@@ -13,6 +13,9 @@
 - **Drag and drop several STLs at once.** Binary and ASCII STL both work.
 - **Instant grams.** Each part shows its model volume (mL) and predicted weight (g).
 - **Total weight** when more than one part is loaded.
+- **Size and sanity checks.** Each part shows its dimensions and triangle count, with a warning when the units look wrong (e.g. exported in inches).
+- **Export to CSV** for quotes, spreadsheets or casting orders.
+- **Remembers your resin factor** between visits.
 - **Works offline.** A service worker caches the app after your first visit.
 - **Installable.** Add it to your home screen or desktop as an app (PWA).
 - **Android app.** A native APK with the calculator bundled in, so it works offline from the first launch.

@@ -1,6 +1,6 @@
 // Caches the app shell so STL to Grams works offline.
 // Bump VERSION whenever a shell file changes.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `stl-to-grams-${VERSION}`;
 const SHELL = [
   './',

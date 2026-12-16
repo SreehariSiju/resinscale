@@ -57,3 +57,12 @@ test('calibration part: 1,346.24 mm³ → 1.346 mL, 1.36 g', () => {
   assert.equal(ml.toFixed(3), '1.346');
   assert.equal(grams(ml).toFixed(2), '1.36');
 });
+
+test('stlInfo reports triangle count and size', async () => {
+  const { stlInfo } = await import('../src/volume.js');
+  for (const stl of [binarySTL(boxTriangles(12, 14, 18.5)), asciiSTL(boxTriangles(12, 14, 18.5))]) {
+    const info = stlInfo(stl);
+    assert.equal(info.triangles, 12);
+    assert.deepEqual(info.size.map(s => s.toFixed(2)), ['12.00', '14.00', '18.50']);
+  }
+});

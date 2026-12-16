@@ -4,7 +4,7 @@
 <title>STL to Grams · Resin print weight calculator</title>
 <meta name="description" content="Estimate how many grams a resin 3D print will weigh after support removal. Drop in STL files and get model volume and weight instantly. Free, offline, and your files never leave your device.">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -20,211 +20,415 @@
 <meta name="twitter:description" content="Drop in STL files and get the predicted weight of each resin print in grams. Runs in your browser.">
 <meta name="twitter:image" content="https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-:root,:root[data-theme]{color-scheme:light;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mute:#64748b;--a:#2563eb;--a2:#06b6d4;--rule:#e2e8f0}
+:root,:root[data-theme]{color-scheme:light;
+  --bg:#f6f8fb;--card:#fff;--ink:#0f172a;--ink2:#334155;--mute:#64748b;--faint:#94a3b8;
+  --a:#2563eb;--a-d:#1d4ed8;--a-s:#eff4ff;--a2:#06b6d4;--rule:#e2e8f0;--rule2:#eef2f7;
+  --warn:#b45309;--warn-s:#fffbeb;--err:#b91c1c;--err-s:#fef2f2;
+  --r:14px;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --sh-lg:0 1px 2px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.12),0 4px 8px -4px rgba(15,23,42,.06)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:760px;margin:auto;padding:0 18px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--a)}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-nav{background:#fff;border-bottom:1px solid var(--rule)}
-nav .w{display:flex;align-items:center;gap:10px;height:60px;font-weight:700;font-size:17px}
-.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center}
-.gh{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:500;font-size:14px;text-decoration:none;padding:6px 10px;border-radius:8px}
-.gh:hover{color:var(--ink);background:var(--bg)}
-.gh:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-header.w{padding:44px 18px 24px;text-align:center}
-h1{font-size:clamp(32px,5.5vw,46px);line-height:1.1;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
-header p{margin:0 auto;color:var(--mute);max-width:50ch;font-size:17px}
+/* Top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--rule)}
+.top .w{display:flex;align-items:center;gap:8px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 1px 2px rgba(37,99,235,.3)}
+.links{display:flex;gap:2px}
+.links a,.ghost{color:var(--ink2);font-size:14px;font-weight:500;text-decoration:none;padding:7px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:7px}
+.links a:hover,.ghost:hover{background:var(--rule2);color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:7px;font:600 14px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--ink);padding:10px 14px;border-radius:9px;text-decoration:none;margin-left:6px}
+.cta:hover{background:#1e293b}
+@media (max-width:760px){.links{display:none}.ghost span{display:none}}
+@media (max-width:420px){.cta span{display:none}}
 
-.drop{display:block;background:var(--card);border:2px dashed #bfd0f5;border-radius:16px;padding:44px 20px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:.15s}
-.drop:hover,.drop.on{border-color:var(--a);background:#f0f5ff}
-.drop:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-.ic{width:56px;height:56px;margin:0 auto 14px;border-radius:14px;background:#eaf1ff;display:grid;place-items:center}
-.drop b{display:block;font-size:18px;font-weight:600}
-.drop span{color:var(--mute);font-size:15px}
-.btn{display:inline-block;margin-top:16px;background:var(--a);color:#fff!important;font-weight:600;padding:11px 22px;border-radius:10px}
+/* Hero */
+.hero{position:relative;text-align:center;padding:64px 20px 40px;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(40% 55% at 50% 0%,rgba(37,99,235,.10),transparent 70%),
+  linear-gradient(var(--rule2) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--rule2) 1px,transparent 1px) 0 0/40px 40px;
+  -webkit-mask:linear-gradient(#000 30%,transparent);mask:linear-gradient(#000 30%,transparent)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink2);background:#fff;border:1px solid var(--rule);border-radius:999px;padding:5px 12px 5px 6px;box-shadow:var(--sh)}
+.pill b{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--a);background:var(--a-s);padding:2px 8px;border-radius:999px}
+h1{font-size:clamp(36px,6.2vw,60px);line-height:1.05;margin:20px auto 16px;font-weight:800;letter-spacing:-.035em;max-width:16ch}
+h1 em{font-style:normal;background:linear-gradient(120deg,var(--a) 20%,var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0 auto;color:var(--mute);max-width:54ch;font-size:clamp(16px,2.2vw,18px)}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:22px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink2);font-weight:500}
+.trust li{display:flex;align-items:center;gap:7px}
+.trust svg{color:var(--a)}
 
-#list{margin:24px 0;display:grid;gap:10px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 20px;background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.nm{font-weight:600;font-size:16px;overflow-wrap:anywhere}
-.sub{color:var(--mute);font-size:14px}
-.g{font-size:clamp(26px,5vw,32px);font-weight:700;line-height:1;text-align:right;white-space:nowrap;color:var(--a)}
-.g small{font-size:.5em;color:var(--mute);font-weight:500}
-.tot{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:18px}
-.empty{text-align:center;color:var(--mute);padding:8px;font-size:15px}
+/* Calculator panel */
+.panel{max-width:860px;margin:0 auto;background:var(--card);border:1px solid var(--rule);border-radius:18px;box-shadow:var(--sh-lg);overflow:hidden}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--rule);background:#fbfcfe}
+.bar h2{font-size:14px;font-weight:600;margin:0 auto 0 0;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+.factor{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.factor label{font-weight:500;color:var(--ink2)}
+.fin{display:flex;align-items:center;border:1px solid var(--rule);border-radius:9px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.fin:focus-within{border-color:var(--a);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.fin input{font:600 15px/1 Inter,system-ui,sans-serif;width:76px;padding:8px 4px 8px 10px;border:0;outline:0;color:var(--ink);background:transparent;font-variant-numeric:tabular-nums}
+.fin span{padding:0 10px 0 2px;color:var(--faint);font-size:13px}
+.link{font:500 13px Inter,system-ui,sans-serif;color:var(--a);background:none;border:0;padding:4px;cursor:pointer;border-radius:6px}
+.link:hover{text-decoration:underline}
+.body{padding:20px}
 
-details{margin:28px 0 40px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:4px 20px 8px;color:var(--mute);font-size:14px}
-summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
-details input{font:inherit;font-size:16px;width:120px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);margin:0 6px}
-footer.w{text-align:center;color:var(--mute);font-size:13px;padding-bottom:32px}
+.drop{display:flex;flex-direction:column;align-items:center;text-align:center;border:1.5px dashed #c7d6f5;border-radius:14px;padding:40px 20px;cursor:pointer;background:linear-gradient(#fafcff,#f5f8ff);transition:border-color .15s,background .15s}
+.drop:hover,.drop.on{border-color:var(--a);background:var(--a-s)}
+.drop.on{box-shadow:inset 0 0 0 3px rgba(37,99,235,.12)}
+.ic{width:52px;height:52px;margin-bottom:14px;border-radius:14px;background:#fff;border:1px solid #dbe5fb;display:grid;place-items:center;box-shadow:var(--sh)}
+.drop b{display:block;font-size:17px;font-weight:600}
+.drop .hint{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--a);color:#fff;font-weight:600;font-size:15px;padding:10px 18px;border-radius:10px;box-shadow:0 1px 2px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.drop:hover .btn{background:var(--a-d)}
+.drop .fmt{margin-top:12px;font-size:12px;color:var(--faint)}
+.has .drop{flex-direction:row;gap:14px;padding:14px 16px;text-align:left}
+.has .drop .ic{margin:0;width:40px;height:40px;border-radius:10px;flex:none}
+.has .drop .txt{margin-right:auto}
+.has .drop b{font-size:15px}.has .drop .hint{font-size:13px}
+.has .drop .btn{margin:0;padding:8px 14px;font-size:14px;flex:none}
+.has .drop .fmt{display:none}
+@media (max-width:520px){.has .drop .hint{display:none}}
 
-.sec{margin:56px 0 0}
-.sec h2{font-size:clamp(24px,4vw,30px);line-height:1.2;letter-spacing:-.015em;margin:0 0 8px}
-.sec>p{color:var(--mute);margin:0 0 20px;max-width:62ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
-.box{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.box h3{font-size:16px;margin:0 0 4px}
-.box p,.box li{color:var(--mute);font-size:14px;margin:0}
-.box ol{margin:8px 0 0;padding-left:20px}.box li{margin:4px 0}
-.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
-.dl a,.dl button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:15px;padding:10px 18px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
-.dl .pri{background:var(--a);color:#fff}.dl .pri:hover{background:#1d4ed8}
-.dl .sec2{background:#eaf1ff;color:var(--a)}.dl .sec2:hover{background:#dbe7ff}
-.dl a:focus-visible,.dl button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.note{font-size:13px!important;margin-top:10px!important}
-.formula{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:#f1f5f9;border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
-td{padding:7px 0;border-bottom:1px solid var(--rule);color:var(--mute)}td+td{text-align:right;color:var(--ink);font-weight:500}
-tr:last-child td{border-bottom:0}
-.faq{margin-bottom:56px}
-.faq details{margin:0 0 10px}
+/* Results */
+.res{margin-top:16px}
+.empty{text-align:center;color:var(--faint);font-size:14px;padding:18px 0 4px;margin:0}
+.thead,.row{display:grid;grid-template-columns:minmax(0,1fr) 176px 100px 100px 32px;align-items:center;gap:12px}
+.thead{padding:0 12px 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--rule)}
+.thead span:nth-child(n+2){text-align:right}
+.row{padding:14px 12px;border-bottom:1px solid var(--rule2);animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.row:hover{background:#fafbfd}
+.file{display:flex;align-items:center;gap:12px}
+.fi{flex:none;width:36px;height:36px;border-radius:9px;background:var(--a-s);color:var(--a);display:grid;place-items:center}
+.nm{font-weight:600;font-size:15px;overflow-wrap:anywhere;line-height:1.35}
+.sub{color:var(--mute);font-size:13px}
+.cell{text-align:right;font-size:14px;color:var(--ink2);white-space:nowrap}
+.cell small{color:var(--faint);font-size:12px;margin-left:3px}
+.g{text-align:right;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--a);white-space:nowrap}
+.g small{font-size:13px;color:var(--mute);font-weight:500;margin-left:2px}
+.x{width:32px;height:32px;border:0;background:none;border-radius:8px;color:var(--faint);cursor:pointer;display:grid;place-items:center}
+.x:hover{background:var(--err-s);color:var(--err)}
+.flag{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;font-weight:500;color:var(--warn);background:var(--warn-s);border:1px solid #fde68a;border-radius:6px;padding:1px 7px}
+.flag.e{color:var(--err);background:var(--err-s);border-color:#fecaca}
+.skel{display:inline-block;height:10px;width:64px;border-radius:5px;background:linear-gradient(90deg,var(--rule2),#e2e8f0,var(--rule2));background-size:200% 100%;animation:sh 1.1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (max-width:680px){
+  .thead{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto 32px;grid-template-areas:"f g x" "m m m";row-gap:4px;padding:14px 4px}
+  .row .file{grid-area:f}.row .g{grid-area:g}.row .x{grid-area:x}
+  .row .c1,.row .c2{grid-area:m;text-align:left;padding-left:48px;font-size:13px;color:var(--mute)}
+  .row .c2{justify-self:end;padding-left:0;padding-right:44px}
+}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:16px 20px;border-radius:12px;background:var(--ink);color:#fff}
+.tot .l{font-weight:600}.tot .l small{display:block;color:#94a3b8;font-weight:500;font-size:13px}
+.tot .v{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tot .v small{font-size:14px;color:#94a3b8;font-weight:500;margin-left:3px}
+.acts{display:flex;justify-content:flex-end;gap:4px;margin-top:10px}
+.acts button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink2);background:none;border:1px solid transparent;border-radius:8px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.acts button:hover{background:var(--rule2);color:var(--ink)}
+.pfoot{padding:12px 20px;border-top:1px solid var(--rule);background:#fbfcfe;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+
+/* Sections */
+.sec{padding-top:96px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--a);margin:0 0 10px}
+.sec h2{font-size:clamp(28px,4.4vw,38px);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;font-weight:700}
+.sec .intro{color:var(--mute);margin:0 0 32px;max-width:60ch;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:24px;box-shadow:var(--sh)}
+.box h3{font-size:16px;margin:0 0 6px;font-weight:600;letter-spacing:-.005em}
+.box p{color:var(--mute);font-size:15px;margin:0}
+.fic{width:40px;height:40px;border-radius:10px;background:var(--a-s);color:var(--a);display:grid;place-items:center;margin-bottom:16px}
+.step{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-bottom:14px}
+.formula{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#f8fafc;border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.spec{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.spec td{padding:9px 0;border-bottom:1px solid var(--rule2);color:var(--mute)}
+.spec td+td{text-align:right;color:var(--ink);font-weight:500}
+.spec tr:last-child td{border-bottom:0}
+.spec .hl td{color:var(--a);font-weight:700}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px;box-shadow:var(--sh);color:var(--mute);font-size:15px}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--a-s);color:var(--a);font-weight:700;font-size:13px;margin-bottom:12px}
+ol.steps b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+
+/* Download */
+.dlwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.dlcard{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:28px;box-shadow:var(--sh)}
+.dlcard.dark{background:linear-gradient(160deg,#0f172a,#1e293b);border-color:#0f172a;color:#fff}
+.dlcard.dark p,.dlcard.dark li{color:#cbd5e1}
+.dlcard.dark .tag{background:rgba(255,255,255,.1);color:#e2e8f0}
+.dlcard h3{font-size:20px;margin:0 0 6px;letter-spacing:-.015em}
+.dlcard p{color:var(--mute);margin:0;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--ink2);background:var(--rule2);border-radius:6px;padding:3px 8px;margin-bottom:14px}
+.dlb{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.dlb a,.dlb button{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif;padding:12px 18px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
+.dlb [hidden]{display:none}
+.p1{background:var(--a);color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.35)}.p1:hover{background:var(--a-d)}
+.p2{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}.p2:hover{background:#f8fafc}
+.mini{margin:0;padding:0 0 0 18px;display:grid;gap:6px}
+.mini li{font-size:14px;color:var(--mute)}
+.mini b{font-weight:600}
+.dark .mini b{color:#fff}
+
+/* FAQ */
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq details:first-of-type{border-top:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 2px;font-weight:600;font-size:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:64ch}
+
+/* Footer */
+footer{margin-top:96px;border-top:1px solid var(--rule);background:#fff}
+footer .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:28px;padding-bottom:28px;font-size:14px;color:var(--mute)}
+footer .brand{margin:0}
+.fnav{display:flex;gap:18px}
+.fnav a{color:var(--ink2);text-decoration:none}.fnav a:hover{color:var(--a)}
+.note{font-size:13px;color:var(--faint)}
+
 .in-app .web-only{display:none!important}
-main a:not(.dl a){color:var(--a)}
+.in-app .hero{padding-top:28px}
 </style></head><body>
 
-<nav><div class="w">
-<div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></div>STL to Grams
-<a class="gh" href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
-</div></nav>
-<header class="w">
-<h1>Resin print weight calculator</h1>
-<p>Upload STL files to estimate the final weight of each resin print after support removal.</p>
-</header>
+<header class="top"><div class="w">
+<a class="brand" href="#top"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></span>STL to Grams</a>
+<nav class="links web-only" aria-label="Sections"><a href="#how">How it works</a><a href="#calibrate">Calibrate</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
+<a class="ghost" href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams" rel="noopener" aria-label="View on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+<a class="cta web-only" href="#download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span>Get the app</span></a>
+</div></header>
 
-<main class="w" id="top">
+<main id="top">
+<div class="hero">
+<span class="pill web-only"><b>Free</b>Open source · runs on your device</span>
+<h1>Resin print <em>weight</em> calculator</h1>
+<p class="lede">Drop in your STL files to see how many grams each resin print will weigh once the supports are cut off.</p>
+<ul class="trust">
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Files never uploaded</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Works offline</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Binary &amp; ASCII STL</li>
+</ul>
+</div>
+
+<div class="w">
+<section class="panel" id="calc" aria-labelledby="calc-h">
+<div class="bar">
+<h2 id="calc-h"><span class="dot" aria-hidden="true"></span>Calculator</h2>
+<div class="factor">
+<label for="f">Resin factor</label>
+<div class="fin"><input id="f" type="number" inputmode="decimal" step="0.001" min="0.5" max="3" value="1.010" aria-describedby="f-note"><span>g/mL</span></div>
+<button class="link" id="reset" type="button" hidden>Reset</button>
+</div>
+</div>
+<div class="body" id="body">
 <label class="drop" id="drop" tabindex="0">
-<div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
-<b>Drag and drop STL files</b><span>Files are processed on your device and never uploaded</span><br><span class="btn">Choose files</span>
+<span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
+<span class="txt"><b id="drop-t">Drag and drop STL files</b><span class="hint">Processed on your device. Nothing is uploaded.</span></span>
+<span class="btn">Choose files</span>
+<span class="fmt">.stl · binary or ASCII · units in mm</span>
 <input type="file" id="file" accept=".stl" multiple hidden>
 </label>
+<div class="res" id="res" aria-live="polite"><p class="empty">Your results will show here.</p></div>
+</div>
+<div class="pfoot"><span id="f-note">Default 1.010 g/mL, calibrated on Formlabs True Cast V1</span><span>Supports &amp; raft not counted</span></div>
+</section>
+</div>
 
-<div id="list" aria-live="polite"><p class="empty">Your results will show here.</p></div>
-<div id="tot"></div>
-
-<details id="calc">
-<summary>How it's calculated</summary>
-<p>Weight = model volume (mL) × resin factor. Supports and raft aren't counted because they're cut off. The default factor of 1.010 g/mL comes from a Formlabs True Cast V1 part (1.346 mL) that weighed 1.36 g after support removal. For other resins, weigh one cleaned print and enter weight ÷ volume.</p>
-<p><label for="f">Resin factor</label><input id="f" type="number" step="0.001" min="0.5" max="3" value="1.010"> g/mL</p>
-<p>STL units are assumed to be millimetres.</p>
-</details>
-
-<section class="sec web-only" id="get">
-<h2>Get the app</h2>
-<p>Use it right here in your browser, install it as an app, or download the Android APK. Every version works offline, and your files never leave your device.</p>
+<section class="sec w" id="how">
+<p class="eyebrow">How it works</p>
+<h2>Two steps from mesh to grams</h2>
+<p class="intro">No slicer and no upload. The calculator reads the triangles in your STL, measures the volume they enclose, and converts that to weight using your resin's factor.</p>
 <div class="grid">
 <div class="box">
-<h3>Android app (APK)</h3>
-<p>A small native app with the calculator built in. It works with no internet connection.</p>
-<div class="dl"><a class="pri" href="stl-to-grams.apk" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Download APK</a></div>
-<ol>
-<li>Download the APK on your Android phone (Android 7 or later).</li>
-<li>Open it. If asked, allow your browser to install unknown apps.</li>
+<span class="step">1</span>
+<h3>Measure the volume</h3>
+<p>Each triangle forms a tetrahedron with the origin. Adding up their signed volumes gives the volume the closed mesh encloses.</p>
+<div class="formula">V = | Σ v₀ · (v₁ × v₂) | ÷ 6</div>
+<p>STL units are taken as millimetres, so mm³ ÷ 1000 = mL.</p>
+</div>
+<div class="box">
+<span class="step">2</span>
+<h3>Convert to grams</h3>
+<p>Multiply by the resin factor. Supports and raft aren't counted, because they're cut off.</p>
+<div class="formula">grams = mL × resin factor</div>
+<p>The default factor comes from a real, weighed print:</p>
+<table class="spec">
+<tr><td>Printer</td><td>Formlabs Form 4B</td></tr>
+<tr><td>Resin · layer height</td><td>True Cast V1 · 0.025 mm</td></tr>
+<tr><td>Model volume (part BN12)</td><td class="num">1.346 mL</td></tr>
+<tr><td>Weight after support cutting</td><td class="num">1.36 g</td></tr>
+<tr class="hl"><td>Resin factor</td><td class="num">1.010 g/mL</td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<section class="sec w" id="calibrate">
+<p class="eyebrow">Calibrate</p>
+<h2>Tune it for your resin</h2>
+<p class="intro">Resins differ in density. Measure your own factor once and every estimate after that matches your material.</p>
+<ol class="steps">
+<li><b>Print a part</b>Cut off the supports, then wash and cure it as usual.</li>
+<li><b>Weigh it</b>Use a scale that reads to 0.01 g.</li>
+<li><b>Divide</b>Weight in grams ÷ model volume in mL, as shown in the calculator.</li>
+<li><b>Enter the factor</b>Type it into <a href="#calc">Resin factor</a>. It's saved for next time. Average several prints for best accuracy.</li>
+</ol>
+</section>
+
+<section class="sec w" id="features">
+<p class="eyebrow">Features</p>
+<h2>Built for the bench</h2>
+<p class="intro">For quoting jobs, ordering casting metal, and checking a design before it goes to the printer.</p>
+<div class="grid">
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span><h3>Batch in one go</h3><p>Drop in a whole tray of parts and get each weight plus the batch total.</p></div>
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Private by design</h3><p>Your designs stay on your device. Nothing is uploaded, logged or tracked.</p></div>
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><h3>Size and sanity checks</h3><p>See each part's dimensions and triangle count, with a warning when the units look wrong.</p></div>
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span><h3>Works offline</h3><p>Once loaded, it keeps working with no internet: in the workshop, or on the go.</p></div>
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><h3>Export to CSV</h3><p>Download the results for quotes, spreadsheets or your casting order.</p></div>
+<div class="box"><span class="fic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><h3>Phone, tablet, desktop</h3><p>Use it in any browser, install it as an app, or get the Android APK.</p></div>
+</div>
+</section>
+
+<section class="sec w web-only" id="download">
+<p class="eyebrow">Download</p>
+<h2>Get STL to Grams</h2>
+<p class="intro">The same calculator everywhere. Free, no account, no ads.</p>
+<div class="dlwrap">
+<div class="dlcard dark">
+<span class="tag">Android 7+ · APK · 1.5 MB</span>
+<h3>Android app</h3>
+<p>A native app with the calculator built in. It works offline from the first launch.</p>
+<div class="dlb"><a class="p1" href="stl-to-grams.apk" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Download APK</a></div>
+<ol class="mini">
+<li>Download the APK on your Android phone.</li>
+<li>Open it. If asked, allow your browser to <b>install unknown apps</b>.</li>
 <li>Tap <b>Install</b>, then open <b>STL to Grams</b>.</li>
 </ol>
 </div>
-<div class="box">
-<h3>Web app (any device)</h3>
-<p>Install this page as an app on your phone, tablet or computer. No app store needed.</p>
-<div class="dl"><button class="pri" id="install" hidden>Install app</button><a class="sec2" href="#top">Use it in the browser</a></div>
-<ol>
-<li><b>iPhone / iPad:</b> in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
-<li><b>Android:</b> in Chrome, open the ⋮ menu and tap <b>Install app</b>.</li>
+<div class="dlcard">
+<span class="tag">Any device · Web app</span>
+<h3>Install from your browser</h3>
+<p>Add it to your home screen or desktop. It opens in its own window and updates itself.</p>
+<div class="dlb"><button class="p1" id="install" type="button" hidden>Install app</button><a class="p2" href="#calc">Use in browser</a></div>
+<ol class="mini">
+<li><b>iPhone / iPad:</b> in Safari, tap Share → Add to Home Screen.</li>
+<li><b>Android:</b> in Chrome, tap ⋮ → Install app.</li>
 <li><b>Windows / Mac:</b> in Chrome or Edge, click the install icon in the address bar.</li>
 </ol>
 </div>
 </div>
 </section>
 
-<section class="sec" id="features">
-<h2>What it does</h2>
-<p>STL to Grams estimates how much a resin 3D print will weigh once it's printed, washed, cured and the supports are cut off. It's useful for quoting jobs, ordering casting metal, and checking a design before you print.</p>
-<div class="grid">
-<div class="box"><h3>Several files at once</h3><p>Drop in as many STL files as you like. Binary and ASCII STL both work.</p></div>
-<div class="box"><h3>Instant grams</h3><p>Each part shows its model volume in mL and its predicted weight in grams.</p></div>
-<div class="box"><h3>Total weight</h3><p>With more than one part loaded, you also get the combined weight of the batch.</p></div>
-<div class="box"><h3>Private by design</h3><p>Everything is calculated on your device. Your files are never uploaded anywhere.</p></div>
-<div class="box"><h3>Works offline</h3><p>After your first visit, the page works with no internet. The Android app is offline from the start.</p></div>
-<div class="box"><h3>Your own resin</h3><p>Change the resin factor to match your material, calibrated from a real print.</p></div>
-</div>
-</section>
-
-<section class="sec" id="how">
-<h2>How it works</h2>
-<div class="grid">
-<div class="box">
-<h3>1 · Volume</h3>
-<p>Each triangle of the mesh forms a tetrahedron with the origin. Adding up their signed volumes gives the volume the closed mesh encloses:</p>
-<div class="formula">V = | Σ v0 · (v1 × v2) | ÷ 6</div>
-<p>STL units are taken as millimetres, so mm³ ÷ 1000 = mL.</p>
-</div>
-<div class="box">
-<h3>2 · Weight</h3>
-<div class="formula">grams = mL × resin factor</div>
-<p>Supports and raft aren't counted, because they're cut off. The default factor is <b>1.010 g/mL</b>, calibrated from this real print:</p>
-<table>
-<tr><td>Printer</td><td>Formlabs Form 4B</td></tr>
-<tr><td>Resin</td><td>True Cast V1</td></tr>
-<tr><td>Layer height</td><td>0.025 mm</td></tr>
-<tr><td>Model volume</td><td>1.346 mL</td></tr>
-<tr><td>Weight after support cutting</td><td>1.36 g</td></tr>
-</table>
-</div>
-</div>
-</section>
-
-<section class="sec" id="calibrate">
-<h2>Calibrate for your resin</h2>
-<p>Resins differ in density. For the best estimates, measure your own factor once:</p>
-<div class="box"><ol>
-<li>Print a part, cut off the supports, then wash and cure it as usual.</li>
-<li>Weigh it on a 0.01 g scale.</li>
-<li>Divide its weight in grams by the model volume shown here in mL.</li>
-<li>Enter the result as the resin factor under <a href="#calc">How it's calculated</a>. Averaging several prints makes it more accurate.</li>
-</ol></div>
-</section>
-
-<section class="sec faq" id="faq">
+<section class="sec w" id="faq">
+<p class="eyebrow">FAQ</p>
 <h2>Questions</h2>
-<details><summary>Are my files uploaded?</summary><p>No. The page reads each file in your browser, or in the Android app on your phone, and does all the maths there. Nothing is sent to a server.</p></details>
-<details><summary>Why is my result way off?</summary><p>Check that the STL was exported in millimetres. A model in inches or metres will give wrong results. The mesh also needs to be closed (watertight): holes or flipped faces distort the volume.</p></details>
-<details><summary>Does it work for hollowed parts?</summary><p>It measures the mesh as exported. If the hollowing is part of the STL, it's counted. Resin trapped inside a hollow part, and support nubs left on the surface, will change the real weight.</p></details>
-<details><summary>Can I use it for filament (FDM) prints?</summary><p>Only for solid parts. FDM prints use infill, so their weight depends on slicer settings, not just volume.</p></details>
-<details><summary>Is it free and open source?</summary><p>Yes. It's MIT-licensed, and the code is on <a href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams">GitHub</a>.</p></details>
+<div class="faq">
+<details><summary>Are my files uploaded?</summary><p>No. The file is read in your browser, or in the Android app on your phone, and all the maths happens there. Nothing is sent to a server.</p></details>
+<details><summary>How accurate is it?</summary><p>For the calibrated resin, the reference part was predicted at 1.36 g and weighed 1.36 g. Accuracy depends on your resin factor and on how cleanly the supports are removed, so calibrate with your own material and weigh critical parts.</p></details>
+<details><summary>Why is my result way off?</summary><p>Check that the STL was exported in millimetres. A model in inches or metres gives wrong results, and the calculator flags sizes that look suspicious. The mesh also needs to be closed (watertight): holes or flipped faces distort the volume.</p></details>
+<details><summary>Does it work for hollowed parts?</summary><p>It measures the mesh as exported. If the hollowing is part of the STL, it's counted. Resin trapped inside a hollow part, and support nubs left on the surface, change the real weight.</p></details>
+<details><summary>Can I use it for filament (FDM) prints?</summary><p>Only for fully solid parts. FDM prints use infill, so their weight depends on slicer settings, not just volume.</p></details>
+<details><summary>Is it free and open source?</summary><p>Yes. It's MIT-licensed, and the code is on <a href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams">GitHub</a>. Calibration factors for other resins are welcome as contributions.</p></details>
+</div>
 </section>
 </main>
-<footer class="w">Estimates only · weigh on a 0.01 g scale for exact figures</footer>
+
+<footer><div class="w">
+<a class="brand" href="#top"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></span>STL to Grams</a>
+<span class="note">Estimates only · weigh on a 0.01 g scale for exact figures</span>
+<nav class="fnav" aria-label="Footer"><a href="#how">How it works</a><a class="web-only" href="#download">Download</a><a href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams" rel="noopener">GitHub</a></nav>
+</div></footer>
 
 <script type="module">
-import { stlVolume, DEFAULT_RESIN_FACTOR } from './src/volume.js';
+import { stlInfo, DEFAULT_RESIN_FACTOR } from './src/volume.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const items=[];
+const fileIc='<span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>';
+const xIc='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const dlIc='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>';
+const items=[];let uid=0;
+
+// Resin factor: remembered between visits.
+const fIn=$("f");
+const saved=parseFloat(localStorage.getItem('resinFactor'));
+if(saved>0) fIn.value=saved.toFixed(3);
+const factor=()=>{const v=parseFloat(fIn.value);return v>0?v:DEFAULT_RESIN_FACTOR};
+const syncReset=()=>{$("reset").hidden=Math.abs(factor()-DEFAULT_RESIN_FACTOR)<1e-9};
+fIn.addEventListener("input",()=>{const v=parseFloat(fIn.value);if(v>0)localStorage.setItem('resinFactor',v);syncReset();render()});
+$("reset").addEventListener("click",()=>{fIn.value=DEFAULT_RESIN_FACTOR.toFixed(3);localStorage.removeItem('resinFactor');syncReset();render()});
+syncReset();
+
+const fmtSize=s=>s.map(n=>n>=100?n.toFixed(0):n.toFixed(1)).join(' × ');
+function check(it){
+  if(!it.triangles) return {e:1,t:"No triangles found. Is this an STL file?"};
+  if(it.ml===0) return {e:1,t:"Zero volume. The mesh may be open."};
+  const m=Math.max(...it.size);
+  if(m<2) return {t:"Very small. Was it exported in inches or metres?"};
+  if(m>500) return {t:"Larger than most build plates. Check the units."};
+}
 function render(){
-  const f=parseFloat($("f").value)||DEFAULT_RESIN_FACTOR;
-  if(!items.length){$("list").innerHTML='<p class="empty">Your results will show here.</p>';$("tot").innerHTML='';return}
-  $("list").innerHTML=items.map(it=>it.err?`<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">Couldn't read this file</div></div><div></div></div>`:
-   it.ml==null?`<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">Reading…</div></div><div></div></div>`:
-   `<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">${it.ml.toFixed(3)} mL model volume</div></div><div class="g">${(it.ml*f).toFixed(2)}<small> g</small></div></div>`).join('');
-  const ok=items.filter(i=>i.ml!=null);
-  $("tot").innerHTML=ok.length>1?`<div class="tot"><span>Total · ${ok.length} parts</span><span>${ok.reduce((s,i)=>s+i.ml*f,0).toFixed(2)} g</span></div>`:'';
+  const f=factor();
+  $("body").classList.toggle('has',items.length>0);
+  $("drop-t").textContent=items.length?'Add more STL files':'Drag and drop STL files';
+  if(!items.length){$("res").innerHTML='<p class="empty">Your results will show here.</p>';return}
+  const rows=items.map(it=>{
+    const head=`<div class="file">${fileIc}<div><div class="nm">${esc(it.n)}</div>`;
+    const x=`<button class="x" type="button" data-id="${it.id}" aria-label="Remove ${esc(it.n)}">${xIc}</button>`;
+    if(it.err) return `<div class="row">${head}<span class="flag e">Couldn't read this file</span></div></div><div class="cell c1"></div><div class="cell c2"></div><div></div>${x}</div>`;
+    if(it.ml==null) return `<div class="row">${head}<div class="sub">Reading…</div></div></div><div class="cell c1"><span class="skel"></span></div><div class="cell c2"><span class="skel"></span></div><div class="g"><span class="skel"></span></div>${x}</div>`;
+    const w=check(it);
+    return `<div class="row">${head}${w?`<span class="flag${w.e?' e':''}">${w.t}</span>`:`<div class="sub num">${it.triangles.toLocaleString()} triangles</div>`}</div></div>`+
+      `<div class="cell c1 num">${fmtSize(it.size)}<small>mm</small></div>`+
+      `<div class="cell c2 num">${it.ml.toFixed(3)}<small>mL</small></div>`+
+      `<div class="g num">${(it.ml*f).toFixed(2)}<small>g</small></div>${x}</div>`;
+  }).join('');
+  const ok=items.filter(i=>i.ml!=null&&!i.err);
+  const totMl=ok.reduce((s,i)=>s+i.ml,0);
+  $("res").innerHTML=`<div class="thead"><span>File</span><span>Size</span><span>Volume</span><span>Weight</span><span></span></div>${rows}`+
+    (ok.length>1?`<div class="tot"><div class="l">Total · ${ok.length} parts<small class="num">${totMl.toFixed(3)} mL combined volume</small></div><div class="v num">${(totMl*f).toFixed(2)}<small>g</small></div></div>`:'')+
+    `<div class="acts">${ok.length?`<button type="button" id="csv">${dlIc}Export CSV</button>`:''}<button type="button" id="clear">Clear all</button></div>`;
 }
 function add(files){
   for(const file of files){
-    const it={n:file.name.replace(/\.stl$/i,''),ml:null};items.push(it);
-    file.arrayBuffer().then(b=>{it.ml=stlVolume(b);render()}).catch(()=>{it.err=1;render()});
+    const it={id:++uid,n:file.name.replace(/\.stl$/i,''),ml:null};items.push(it);
+    file.arrayBuffer().then(b=>{Object.assign(it,stlInfo(b));render()}).catch(()=>{it.err=1;render()});
   }
   render();
 }
+function exportCsv(){
+  const f=factor(),q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const ok=items.filter(i=>i.ml!=null&&!i.err);
+  const lines=[['File','Size X (mm)','Size Y (mm)','Size Z (mm)','Triangles','Volume (mL)','Weight (g)'].join(',')]
+    .concat(ok.map(i=>[q(i.n),...i.size.map(n=>n.toFixed(2)),i.triangles,i.ml.toFixed(3),(i.ml*f).toFixed(2)].join(',')));
+  lines.push(['Total','','','','',ok.reduce((s,i)=>s+i.ml,0).toFixed(3),ok.reduce((s,i)=>s+i.ml*f,0).toFixed(2)].join(','));
+  lines.push(`Resin factor (g/mL),${f}`);
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'})),download:'stl-weights.csv'});
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("res").addEventListener("click",e=>{
+  const x=e.target.closest('.x');
+  if(x){const i=items.findIndex(t=>t.id==x.dataset.id);if(i>=0)items.splice(i,1);render();return}
+  if(e.target.closest('#clear')){items.length=0;render();return}
+  if(e.target.closest('#csv')) exportCsv();
+});
 const d=$("drop");
 $("file").addEventListener("change",e=>{add(e.target.files);e.target.value=''});
 d.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();$("file").click()}});
 d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("on")});
 d.addEventListener("dragleave",()=>d.classList.remove("on"));
-d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("on");add(e.dataTransfer.files)});
-$("f").addEventListener("input",render);
-// Inside the Android app the files are bundled, so skip the service worker and the download section.
+// Dropping anywhere on the page adds the files, instead of the browser opening them.
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();d.classList.remove("on");if(e.dataTransfer?.files?.length)add(e.dataTransfer.files)});
+
+// Inside the Android app the files are bundled, so skip the service worker and download links.
 if(location.hostname==='appassets.androidplatform.net') document.documentElement.classList.add('in-app');
 else if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 let deferred;
