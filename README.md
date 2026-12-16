@@ -6,15 +6,15 @@
 Runs entirely on your device: web app, installable PWA and Android APK.</p>
 
 <p align="center">
-<a href="https://YOUR-GITHUB-USERNAME.github.io/resinscale/"><b>Open the app</b></a> ·
-<a href="https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk"><b>Download APK</b></a> ·
+<a href="https://sreeharisiju.github.io/resinscale/"><b>Open the app</b></a> ·
+<a href="https://sreeharisiju.github.io/resinscale/resinscale.apk"><b>Download APK</b></a> ·
 <a href="#calibrate-for-your-own-resin">Calibrate</a> ·
 <a href="LICENSE">MIT licence</a>
 </p>
 
-**Live app:** https://YOUR-GITHUB-USERNAME.github.io/resinscale/
+**Live app:** https://sreeharisiju.github.io/resinscale/
 
-**Android APK:** https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk
+**Android APK:** https://sreeharisiju.github.io/resinscale/resinscale.apk
 
 ![ResinScale showing three parts and their total weight](docs/screenshot.png)
 
@@ -35,8 +35,8 @@ Runs entirely on your device: web app, installable PWA and Android APK.</p>
 
 | Platform | How |
 |---|---|
-| Any browser | Open the [live app](https://YOUR-GITHUB-USERNAME.github.io/resinscale/). |
-| Android (APK) | Download [resinscale.apk](https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk), open it, allow your browser to install unknown apps if asked, then tap **Install**. Requires Android 7 or later. |
+| Any browser | Open the [live app](https://sreeharisiju.github.io/resinscale/). |
+| Android (APK) | Download [resinscale.apk](https://sreeharisiju.github.io/resinscale/resinscale.apk), open it, allow your browser to install unknown apps if asked, then tap **Install**. Requires Android 7 or later. |
 | iPhone / iPad | In Safari, tap Share → **Add to Home Screen**. |
 | Android (web app) | In Chrome, open the ⋮ menu → **Install app**. |
 | Windows / Mac | In Chrome or Edge, click the install icon in the address bar. |
