@@ -53,11 +53,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: ./gradlew --no-daemon assembleRelease
-      - run: cp android/app/build/outputs/apk/release/app-release.apk stl-to-grams.apk
+      - run: cp android/app/build/outputs/apk/release/app-release.apk resinscale.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: stl-to-grams.apk
+          path: resinscale.apk
 
   deploy:
     needs: apk
@@ -74,7 +74,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html manifest.webmanifest sw.js og-image.png stl-to-grams.apk src icons _site/
+          cp -r index.html manifest.webmanifest sw.js og-image.png resinscale.apk src icons _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

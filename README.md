@@ -1,12 +1,22 @@
-# STL to Grams
+<p align="center"><img src="icons/icon.svg" width="88" height="88" alt="ResinScale logo"></p>
 
-**Drop in an STL and see how many grams your resin print will weigh once the supports are cut off.**
+<h1 align="center">ResinScale</h1>
 
-**Live app:** https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/
+<p align="center"><b>Resin print weight calculator.</b> Drop in an STL and see how many grams your resin print will weigh once the supports are cut off.<br>
+Runs entirely on your device: web app, installable PWA and Android APK.</p>
 
-**Android APK:** https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/stl-to-grams.apk
+<p align="center">
+<a href="https://YOUR-GITHUB-USERNAME.github.io/resinscale/"><b>Open the app</b></a> ·
+<a href="https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk"><b>Download APK</b></a> ·
+<a href="#calibrate-for-your-own-resin">Calibrate</a> ·
+<a href="LICENSE">MIT licence</a>
+</p>
 
-![STL to Grams showing three parts and their total weight](docs/screenshot.png)
+**Live app:** https://YOUR-GITHUB-USERNAME.github.io/resinscale/
+
+**Android APK:** https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk
+
+![ResinScale showing three parts and their total weight](docs/screenshot.png)
 
 ## Features
 
@@ -25,8 +35,8 @@
 
 | Platform | How |
 |---|---|
-| Any browser | Open the [live app](https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/). |
-| Android (APK) | Download [stl-to-grams.apk](https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/stl-to-grams.apk), open it, allow your browser to install unknown apps if asked, then tap **Install**. Requires Android 7 or later. |
+| Any browser | Open the [live app](https://YOUR-GITHUB-USERNAME.github.io/resinscale/). |
+| Android (APK) | Download [resinscale.apk](https://YOUR-GITHUB-USERNAME.github.io/resinscale/resinscale.apk), open it, allow your browser to install unknown apps if asked, then tap **Install**. Requires Android 7 or later. |
 | iPhone / iPad | In Safari, tap Share → **Add to Home Screen**. |
 | Android (web app) | In Chrome, open the ⋮ menu → **Install app**. |
 | Windows / Mac | In Chrome or Edge, click the install icon in the address bar. |

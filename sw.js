@@ -1,7 +1,7 @@
-// Caches the app shell so STL to Grams works offline.
+// Caches the app shell so ResinScale works offline.
 // Bump VERSION whenever a shell file changes.
-const VERSION = 'v3';
-const CACHE = `stl-to-grams-${VERSION}`;
+const VERSION = 'v4';
+const CACHE = `resinscale-${VERSION}`;
 const SHELL = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('stl-to-grams-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('resinscale-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

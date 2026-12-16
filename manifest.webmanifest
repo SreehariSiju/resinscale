@@ -1,6 +1,6 @@
 {
-  "name": "STL to Grams",
-  "short_name": "STL→g",
+  "name": "ResinScale",
+  "short_name": "ResinScale",
   "description": "Resin print weight calculator: estimate grams from STL files.",
   "start_url": "./",
   "scope": "./",

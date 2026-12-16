@@ -1,4 +1,4 @@
-package app.stltograms;
+package app.resinscale;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -16,7 +16,7 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-/** Shows the bundled STL to Grams web app. Everything runs on the device. */
+/** Shows the bundled ResinScale web app. Everything runs on the device. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";

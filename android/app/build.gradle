@@ -10,11 +10,11 @@ def copyWeb = tasks.register('copyWebAssets', Sync) {
 }
 
 android {
-    namespace 'app.stltograms'
+    namespace 'app.resinscale'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'app.stltograms'
+        applicationId 'app.resinscale'
         minSdk 24
         targetSdk 35
         versionCode((System.getenv('VERSION_CODE') ?: '1') as int)

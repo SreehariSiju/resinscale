@@ -3,13 +3,13 @@
 # Creates a permanent APK signing key and stores it as GitHub Actions secrets, so every
 # APK the workflow builds is signed with the same key and installs as an update.
 set -euo pipefail
-KS="${1:-$HOME/stl-to-grams-release.jks}"
-ALIAS=stltograms
+KS="${1:-$HOME/resinscale-release.jks}"
+ALIAS=resinscale
 if [ -e "$KS" ]; then echo "$KS already exists; reusing it."; read -rsp "Keystore password: " PW; echo
 else
   PW=$(openssl rand -base64 24 | tr -d '/+=')
   keytool -genkeypair -v -keystore "$KS" -alias "$ALIAS" -keyalg RSA -keysize 4096 -validity 10000 \
-    -storepass "$PW" -keypass "$PW" -dname "CN=STL to Grams"
+    -storepass "$PW" -keypass "$PW" -dname "CN=ResinScale"
   echo "Created $KS. Back it up with its password; losing it means users can't update the app."
   echo "Password: $PW"
 fi
