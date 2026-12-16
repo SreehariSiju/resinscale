@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STL to Grams · Resin print weight calculator</title>
+<meta name="description" content="Estimate how many grams a resin 3D print will weigh after support removal. Drop in STL files and get model volume and weight instantly. Free, offline, and your files never leave your device.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STL to Grams · Resin print weight calculator">
+<meta property="og:description" content="Drop in STL files and get the predicted weight of each resin print in grams. Runs in your browser; files are never uploaded.">
+<meta property="og:url" content="https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/">
+<meta property="og:image" content="https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="STL to Grams · Resin print weight calculator">
+<meta name="twitter:description" content="Drop in STL files and get the predicted weight of each resin print in grams. Runs in your browser.">
+<meta name="twitter:image" content="https://YOUR-GITHUB-USERNAME.github.io/stl-to-grams/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mute:#64748b;--a:#2563eb;--a2:#06b6d4;--rule:#e2e8f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav{background:#fff;border-bottom:1px solid var(--rule)}
+nav .w{display:flex;align-items:center;gap:10px;height:60px;font-weight:700;font-size:17px}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center}
+.gh{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:500;font-size:14px;text-decoration:none;padding:6px 10px;border-radius:8px}
+.gh:hover{color:var(--ink);background:var(--bg)}
+.gh:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+header.w{padding:44px 18px 24px;text-align:center}
+h1{font-size:clamp(32px,5.5vw,46px);line-height:1.1;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+header p{margin:0 auto;color:var(--mute);max-width:50ch;font-size:17px}
+
+.drop{display:block;background:var(--card);border:2px dashed #bfd0f5;border-radius:16px;padding:44px 20px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:.15s}
+.drop:hover,.drop.on{border-color:var(--a);background:#f0f5ff}
+.drop:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.ic{width:56px;height:56px;margin:0 auto 14px;border-radius:14px;background:#eaf1ff;display:grid;place-items:center}
+.drop b{display:block;font-size:18px;font-weight:600}
+.drop span{color:var(--mute);font-size:15px}
+.btn{display:inline-block;margin-top:16px;background:var(--a);color:#fff!important;font-weight:600;padding:11px 22px;border-radius:10px}
+
+#list{margin:24px 0;display:grid;gap:10px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 20px;background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.nm{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:14px}
+.g{font-size:clamp(26px,5vw,32px);font-weight:700;line-height:1;text-align:right;white-space:nowrap;color:var(--a)}
+.g small{font-size:.5em;color:var(--mute);font-weight:500}
+.tot{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:18px}
+.empty{text-align:center;color:var(--mute);padding:8px;font-size:15px}
+
+details{margin:28px 0 40px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:4px 20px 8px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+details input{font:inherit;font-size:16px;width:120px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);margin:0 6px}
+footer.w{text-align:center;color:var(--mute);font-size:13px;padding-bottom:32px}
+
+.sec{margin:56px 0 0}
+.sec h2{font-size:clamp(24px,4vw,30px);line-height:1.2;letter-spacing:-.015em;margin:0 0 8px}
+.sec>p{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.box h3{font-size:16px;margin:0 0 4px}
+.box p,.box li{color:var(--mute);font-size:14px;margin:0}
+.box ol{margin:8px 0 0;padding-left:20px}.box li{margin:4px 0}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.dl a,.dl button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:15px;padding:10px 18px;border-radius:10px;text-decoration:none;cursor:pointer;border:0}
+.dl .pri{background:var(--a);color:#fff}.dl .pri:hover{background:#1d4ed8}
+.dl .sec2{background:#eaf1ff;color:var(--a)}.dl .sec2:hover{background:#dbe7ff}
+.dl a:focus-visible,.dl button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.note{font-size:13px!important;margin-top:10px!important}
+.formula{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:#f1f5f9;border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td{padding:7px 0;border-bottom:1px solid var(--rule);color:var(--mute)}td+td{text-align:right;color:var(--ink);font-weight:500}
+tr:last-child td{border-bottom:0}
+.faq{margin-bottom:56px}
+.faq details{margin:0 0 10px}
+.in-app .web-only{display:none!important}
+main a:not(.dl a){color:var(--a)}
+</style></head><body>
+
+<nav><div class="w">
+<div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></div>STL to Grams
+<a class="gh" href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
+</div></nav>
+<header class="w">
+<h1>Resin print weight calculator</h1>
+<p>Upload STL files to estimate the final weight of each resin print after support removal.</p>
+</header>
+
+<main class="w" id="top">
+<label class="drop" id="drop" tabindex="0">
+<div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
+<b>Drag and drop STL files</b><span>Files are processed on your device and never uploaded</span><br><span class="btn">Choose files</span>
+<input type="file" id="file" accept=".stl" multiple hidden>
+</label>
+
+<div id="list" aria-live="polite"><p class="empty">Your results will show here.</p></div>
+<div id="tot"></div>
+
+<details id="calc">
+<summary>How it's calculated</summary>
+<p>Weight = model volume (mL) × resin factor. Supports and raft aren't counted because they're cut off. The default factor of 1.010 g/mL comes from a Formlabs True Cast V1 part (1.346 mL) that weighed 1.36 g after support removal. For other resins, weigh one cleaned print and enter weight ÷ volume.</p>
+<p><label for="f">Resin factor</label><input id="f" type="number" step="0.001" min="0.5" max="3" value="1.010"> g/mL</p>
+<p>STL units are assumed to be millimetres.</p>
+</details>
+
+<section class="sec web-only" id="get">
+<h2>Get the app</h2>
+<p>Use it right here in your browser, install it as an app, or download the Android APK. Every version works offline, and your files never leave your device.</p>
+<div class="grid">
+<div class="box">
+<h3>Android app (APK)</h3>
+<p>A small native app with the calculator built in. It works with no internet connection.</p>
+<div class="dl"><a class="pri" href="stl-to-grams.apk" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Download APK</a></div>
+<ol>
+<li>Download the APK on your Android phone (Android 7 or later).</li>
+<li>Open it. If asked, allow your browser to install unknown apps.</li>
+<li>Tap <b>Install</b>, then open <b>STL to Grams</b>.</li>
+</ol>
+</div>
+<div class="box">
+<h3>Web app (any device)</h3>
+<p>Install this page as an app on your phone, tablet or computer. No app store needed.</p>
+<div class="dl"><button class="pri" id="install" hidden>Install app</button><a class="sec2" href="#top">Use it in the browser</a></div>
+<ol>
+<li><b>iPhone / iPad:</b> in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
+<li><b>Android:</b> in Chrome, open the ⋮ menu and tap <b>Install app</b>.</li>
+<li><b>Windows / Mac:</b> in Chrome or Edge, click the install icon in the address bar.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="sec" id="features">
+<h2>What it does</h2>
+<p>STL to Grams estimates how much a resin 3D print will weigh once it's printed, washed, cured and the supports are cut off. It's useful for quoting jobs, ordering casting metal, and checking a design before you print.</p>
+<div class="grid">
+<div class="box"><h3>Several files at once</h3><p>Drop in as many STL files as you like. Binary and ASCII STL both work.</p></div>
+<div class="box"><h3>Instant grams</h3><p>Each part shows its model volume in mL and its predicted weight in grams.</p></div>
+<div class="box"><h3>Total weight</h3><p>With more than one part loaded, you also get the combined weight of the batch.</p></div>
+<div class="box"><h3>Private by design</h3><p>Everything is calculated on your device. Your files are never uploaded anywhere.</p></div>
+<div class="box"><h3>Works offline</h3><p>After your first visit, the page works with no internet. The Android app is offline from the start.</p></div>
+<div class="box"><h3>Your own resin</h3><p>Change the resin factor to match your material, calibrated from a real print.</p></div>
+</div>
+</section>
+
+<section class="sec" id="how">
+<h2>How it works</h2>
+<div class="grid">
+<div class="box">
+<h3>1 · Volume</h3>
+<p>Each triangle of the mesh forms a tetrahedron with the origin. Adding up their signed volumes gives the volume the closed mesh encloses:</p>
+<div class="formula">V = | Σ v0 · (v1 × v2) | ÷ 6</div>
+<p>STL units are taken as millimetres, so mm³ ÷ 1000 = mL.</p>
+</div>
+<div class="box">
+<h3>2 · Weight</h3>
+<div class="formula">grams = mL × resin factor</div>
+<p>Supports and raft aren't counted, because they're cut off. The default factor is <b>1.010 g/mL</b>, calibrated from this real print:</p>
+<table>
+<tr><td>Printer</td><td>Formlabs Form 4B</td></tr>
+<tr><td>Resin</td><td>True Cast V1</td></tr>
+<tr><td>Layer height</td><td>0.025 mm</td></tr>
+<tr><td>Model volume</td><td>1.346 mL</td></tr>
+<tr><td>Weight after support cutting</td><td>1.36 g</td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<section class="sec" id="calibrate">
+<h2>Calibrate for your resin</h2>
+<p>Resins differ in density. For the best estimates, measure your own factor once:</p>
+<div class="box"><ol>
+<li>Print a part, cut off the supports, then wash and cure it as usual.</li>
+<li>Weigh it on a 0.01 g scale.</li>
+<li>Divide its weight in grams by the model volume shown here in mL.</li>
+<li>Enter the result as the resin factor under <a href="#calc">How it's calculated</a>. Averaging several prints makes it more accurate.</li>
+</ol></div>
+</section>
+
+<section class="sec faq" id="faq">
+<h2>Questions</h2>
+<details><summary>Are my files uploaded?</summary><p>No. The page reads each file in your browser, or in the Android app on your phone, and does all the maths there. Nothing is sent to a server.</p></details>
+<details><summary>Why is my result way off?</summary><p>Check that the STL was exported in millimetres. A model in inches or metres will give wrong results. The mesh also needs to be closed (watertight): holes or flipped faces distort the volume.</p></details>
+<details><summary>Does it work for hollowed parts?</summary><p>It measures the mesh as exported. If the hollowing is part of the STL, it's counted. Resin trapped inside a hollow part, and support nubs left on the surface, will change the real weight.</p></details>
+<details><summary>Can I use it for filament (FDM) prints?</summary><p>Only for solid parts. FDM prints use infill, so their weight depends on slicer settings, not just volume.</p></details>
+<details><summary>Is it free and open source?</summary><p>Yes. It's MIT-licensed, and the code is on <a href="https://github.com/YOUR-GITHUB-USERNAME/stl-to-grams">GitHub</a>.</p></details>
+</section>
+</main>
+<footer class="w">Estimates only · weigh on a 0.01 g scale for exact figures</footer>
+
+<script type="module">
+import { stlVolume, DEFAULT_RESIN_FACTOR } from './src/volume.js';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const items=[];
+function render(){
+  const f=parseFloat($("f").value)||DEFAULT_RESIN_FACTOR;
+  if(!items.length){$("list").innerHTML='<p class="empty">Your results will show here.</p>';$("tot").innerHTML='';return}
+  $("list").innerHTML=items.map(it=>it.err?`<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">Couldn't read this file</div></div><div></div></div>`:
+   it.ml==null?`<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">Reading…</div></div><div></div></div>`:
+   `<div class="card"><div><div class="nm">${esc(it.n)}</div><div class="sub">${it.ml.toFixed(3)} mL model volume</div></div><div class="g">${(it.ml*f).toFixed(2)}<small> g</small></div></div>`).join('');
+  const ok=items.filter(i=>i.ml!=null);
+  $("tot").innerHTML=ok.length>1?`<div class="tot"><span>Total · ${ok.length} parts</span><span>${ok.reduce((s,i)=>s+i.ml*f,0).toFixed(2)} g</span></div>`:'';
+}
+function add(files){
+  for(const file of files){
+    const it={n:file.name.replace(/\.stl$/i,''),ml:null};items.push(it);
+    file.arrayBuffer().then(b=>{it.ml=stlVolume(b);render()}).catch(()=>{it.err=1;render()});
+  }
+  render();
+}
+const d=$("drop");
+$("file").addEventListener("change",e=>{add(e.target.files);e.target.value=''});
+d.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();$("file").click()}});
+d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("on")});
+d.addEventListener("dragleave",()=>d.classList.remove("on"));
+d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("on");add(e.dataTransfer.files)});
+$("f").addEventListener("input",render);
+// Inside the Android app the files are bundled, so skip the service worker and the download section.
+if(location.hostname==='appassets.androidplatform.net') document.documentElement.classList.add('in-app');
+else if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+let deferred;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$("install").hidden=false});
+$("install").addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("install").hidden=true});
+</script>
+</body></html>

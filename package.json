@@ -1,0 +1,10 @@
+{
+  "name": "stl-to-grams",
+  "private": true,
+  "type": "module",
+  "description": "Estimate the weight in grams of a resin 3D print from its STL file, in the browser.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
